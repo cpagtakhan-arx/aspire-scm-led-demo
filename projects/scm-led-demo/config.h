@@ -5,45 +5,36 @@
 #include <FastLED.h>
 
 
+// ============================================================== 
+//   CONFIGURABLE PARAMETERS FOR DEMO
+// ============================================================== 
 
-// ====================== CONFIGURABLE PARAMETERS FOR DEMO ======================
-
-
-
-
-// ==============================================================================
-
-constexpr uint8_t BUTTON_PIN = 4;
-constexpr uint8_t DATA_PIN = 1;
-constexpr uint8_t PWM_LED_PIN = 0;
-constexpr uint8_t DOOR_PIN = 6;
-constexpr uint8_t LATCH_PIN = 5;
-constexpr uint8_t LOCK_PIN = 7;
-constexpr uint8_t HEARTBEAT_PIN = 8;
-
-constexpr bool DOOR_CLOSED_HIGH = true;
-constexpr bool LATCH_CLOSED_HIGH = true;
-constexpr bool LOCK_ACTIVE_HIGH = true;
-constexpr bool HEARTBEAT_ACTIVE_HIGH = false;
-
-constexpr EOrder COLOR_ORDER = GRB;
-constexpr uint8_t MAX_LED_STRIP_LENGTH = 33;
 constexpr uint8_t SEGMENT_LENGTHS[] = {4, 8, 14, 7};
-constexpr size_t SEGMENT_COUNT = sizeof(SEGMENT_LENGTHS) / sizeof(SEGMENT_LENGTHS[0]);
-const CRGB DEFAULT_COLOUR = CRGB(0x0040FF);
-constexpr uint8_t DEFAULT_SEGMENT_PWM_MAX = 20;
-constexpr uint8_t DEFAULT_AMBIENT_PWM_MAX = 120;
-constexpr uint8_t AMBIENT_PWM_DIM = 20;
-constexpr uint32_t DEFAULT_SEGMENT_FADE_MS = 1000;
-constexpr uint32_t DEFAULT_AMBIENT_FADE_MS = 1000;
-constexpr uint32_t LED_REFRESH_MS = 20;
+constexpr uint8_t MAX_LED_STRIP_LENGTH = 33;        // Total length MUST equal total sum of segment lengths
+
+const CRGB DEFAULT_COLOUR = CRGB(0x0040FF);         // Segment colour
+
+constexpr uint8_t DEFAULT_SEGMENT_PWM_MAX = 20;     // P2L max brightness (Range: [0, 255])
+constexpr uint8_t DEFAULT_AMBIENT_PWM_MAX = 120;    // Ambient lights max brightness (Range: [0, 255])
+
+constexpr uint8_t AMBIENT_PWM_DIM = 20;             // "Dim" brightness when cabinet is awaiting being opened
+
+constexpr uint32_t DEFAULT_SEGMENT_FADE_MS = 1000;  // Fade on/off duration for P2L
+constexpr uint32_t DEFAULT_AMBIENT_FADE_MS = 1000;  // Fade on/off duration for ambient lights
+
+constexpr uint32_t UNLOCK_TIMEOUT_MS = 10000;       // Maximum duration to drive the unlock signal while waiting for latch sensor feedback
+
+constexpr uint32_t CLOSE_LIGHTS_OFF_DELAY_MS = 1000;    // Delay after door is closed to turn off all lights
 
 constexpr uint32_t BUTTON_DEBOUNCE_MS = 30;
 constexpr uint32_t SENSOR_DEBOUNCE_MS = 30;
-constexpr uint32_t UNLOCK_TIMEOUT_MS = 10000; // Maximum unlock-driver on-time.
-constexpr uint32_t CLOSE_LIGHTS_OFF_DELAY_MS = 1000;
-constexpr uint32_t HEARTBEAT_HALF_PERIOD_MS = 250; // 2 complete cycles/second.
-constexpr uint32_t SERIAL_BAUD = 115200;
+
+// ============================================================== 
+//   FADE PROFILES
+// ============================================================== 
+
+constexpr uint8_t DEFAULT_SEGMENT_FADE_PROFILE = 2;
+constexpr uint8_t DEFAULT_AMBIENT_FADE_PROFILE = 2;
 
 // All samples span the fade duration. Values are interpolated and then
 // mapped between the current brightness and the requested brightness.
@@ -72,10 +63,36 @@ constexpr uint8_t FADE_PROFILES[][75] = {
         161, 170, 179, 189, 199, 209, 220, 231, 242, 254, 255, 255, 255, 255, 255
     }
 };
+
+// ============================================================== 
+//   Other Config
+// ============================================================== 
+
+// Pinout
+constexpr uint8_t BUTTON_PIN = 4;
+constexpr uint8_t DATA_PIN = 1;
+constexpr uint8_t PWM_LED_PIN = 0;
+constexpr uint8_t DOOR_PIN = 6;
+constexpr uint8_t LATCH_PIN = 5;
+constexpr uint8_t LOCK_PIN = 7;
+constexpr uint8_t HEARTBEAT_PIN = 8;
+
+// Sense
+constexpr bool DOOR_CLOSED_HIGH = true;
+constexpr bool LATCH_CLOSED_HIGH = true;
+constexpr bool LOCK_ACTIVE_HIGH = true;
+constexpr bool HEARTBEAT_ACTIVE_HIGH = false;
+
+constexpr EOrder COLOR_ORDER = GRB;
+constexpr size_t SEGMENT_COUNT = sizeof(SEGMENT_LENGTHS) / sizeof(SEGMENT_LENGTHS[0]);
+constexpr uint32_t LED_REFRESH_MS = 20;
+
+constexpr uint32_t HEARTBEAT_HALF_PERIOD_MS = 250;
+constexpr uint32_t SERIAL_BAUD = 115200;
+
 constexpr size_t FADE_PROFILE_COUNT = sizeof(FADE_PROFILES) / sizeof(FADE_PROFILES[0]);
 constexpr size_t FADE_PROFILE_SAMPLE_COUNT = sizeof(FADE_PROFILES[0]) / sizeof(FADE_PROFILES[0][0]);
-constexpr uint8_t DEFAULT_SEGMENT_FADE_PROFILE = 2;
-constexpr uint8_t DEFAULT_AMBIENT_FADE_PROFILE = 2;
+
 
 constexpr bool validSegments(size_t i = 0, size_t total = 0) {
     return i == SEGMENT_COUNT ? total <= MAX_LED_STRIP_LENGTH

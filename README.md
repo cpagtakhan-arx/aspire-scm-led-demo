@@ -20,14 +20,6 @@
 | scm-led-demo-
 
 
-# Board Setup
-MCU is an ESP32-C3 SuperMini
-
-| pin | description  |
-|-----|--------------|
-| 0   | Ambient PWM  |
-| 1   | P2L Data     | 
-| 4   | Button       | 
-| 5   | Latch Sensor |
-| 6   | Door Sensor  |
-| 7   | Lock Signal  |
+# Flashing (Arduino IDE)
+Set Board: `ESP32C3 Dev Module`
+Update USB CDC On Boot: `Enabled`
