@@ -12,26 +12,26 @@
 constexpr uint8_t SEGMENT_LENGTHS[] = {4, 8, 14, 7};
 constexpr uint8_t MAX_LED_STRIP_LENGTH = 33;        // Total length MUST equal total sum of segment lengths
 
-const CRGB DEFAULT_COLOUR = CRGB(0x0040FF);         // Segment colour
+constexpr uint32_t SEG_COLOR = 0x0040FF;           // Segment colour in RRGGBB format
 
+constexpr uint8_t AMBIENT_PWM_OPEN = 200;          // Ambient open brightness (Range: [0, 255])
+constexpr uint8_t AMBIENT_PWM_DIM = 30;            // Dim ambient brightness while awaiting opening
+constexpr uint8_t AMBIENT_PWM_CLOSED = 10;         // Ambient brightness when the cycle is idle
 
-constexpr uint8_t AMBIENT_PWM_CLOSED = 5;         // Ambient brightness when the cycle is idle
-constexpr uint8_t AMBIENT_PWM_DIM = 20;            // Dim ambient brightness while awaiting opening
-constexpr uint8_t DEFAULT_AMBIENT_PWM_MAX = 120;   // Ambient lights max brightness (Range: [0, 255])
+constexpr uint8_t SEGMENT_PWM_OPEN = 220;           // P2L open brightness (Range: [0, 255])
+constexpr uint8_t SEGMENT_PWM_DIM = 60;            // Dim P2L brightness while awaiting door opening
 
-constexpr uint8_t SEGMENT_PWM_DIM = 10;            // Dim P2L brightness while awaiting door opening
-constexpr uint8_t DEFAULT_SEGMENT_PWM_MAX = 40;    // P2L max brightness (Range: [0, 255])
-constexpr uint8_t SEGMENT_BLINK_LOW_PERCENT = 60; // Low blink phase as a percentage of the fading maximum
-constexpr uint32_t SEGMENT_FLASH_MS = 600;       // Complete high/low cycle; 0 disables blinking
+constexpr uint8_t SEGMENT_BLINK_LOW_PERCENT = 80; // Low blink phase as a percentage of the fading maximum
+constexpr uint32_t SEGMENT_FLASH_MS = 0;       // Complete high/low cycle; 0 disables blinking
 
 constexpr bool USE_DOOR_SENSOR = true;           // Door controls full brightness; latch closure always ends the cycle
 
-constexpr uint32_t DEFAULT_SEGMENT_FADE_MS = 1500; // Fade on/off duration for P2L
-constexpr uint32_t DEFAULT_AMBIENT_FADE_MS = 1500; // Fade on/off duration for ambient lights
+constexpr uint32_t SEGMENT_FADE_MS = 1500;         // Fade on/off duration for P2L
+constexpr uint32_t AMBIENT_FADE_MS = 1500;         // Fade on/off duration for ambient lights
 
 constexpr uint32_t UNLOCK_TIMEOUT_MS = 10000;     // Maximum continuous unlock drive; presses do not extend it
 
-constexpr uint32_t CLOSE_LIGHTS_OFF_DELAY_MS = 600; // Delay after latch closure to return to closed lighting
+constexpr uint32_t CLOSE_LIGHTS_OFF_DELAY = 600;   // Delay in ms after latch closure to return to closed lighting
 
 constexpr uint32_t BUTTON_DEBOUNCE_MS = 30;
 constexpr uint32_t SENSOR_DEBOUNCE_MS = 30;
@@ -40,8 +40,8 @@ constexpr uint32_t SENSOR_DEBOUNCE_MS = 30;
 //   FADE PROFILES
 // ==============================================================
 
-constexpr uint8_t DEFAULT_SEGMENT_FADE_PROFILE = 2;
-constexpr uint8_t DEFAULT_AMBIENT_FADE_PROFILE = 2;
+constexpr uint8_t SEGMENT_FADE_PROFILE = 2;
+constexpr uint8_t AMBIENT_FADE_PROFILE = 2;
 
 // All samples span the fade duration. Values are interpolated and then
 // mapped between the current brightness and the requested brightness.
@@ -106,14 +106,17 @@ constexpr bool validSegments(size_t i = 0, size_t total = 0) {
         : SEGMENT_LENGTHS[i] > 0 && validSegments(i + 1, total + SEGMENT_LENGTHS[i]);
 }
 static_assert(SEGMENT_COUNT > 0 && validSegments(), "Invalid segment lengths");
-static_assert(DEFAULT_SEGMENT_FADE_PROFILE < FADE_PROFILE_COUNT, "Invalid segment profile");
-static_assert(DEFAULT_AMBIENT_FADE_PROFILE < FADE_PROFILE_COUNT, "Invalid ambient profile");
-static_assert(AMBIENT_PWM_DIM <= DEFAULT_AMBIENT_PWM_MAX, "Dim exceeds ambient maximum");
-static_assert(AMBIENT_PWM_CLOSED <= DEFAULT_AMBIENT_PWM_MAX, "Closed exceeds ambient maximum");
-static_assert(SEGMENT_PWM_DIM <= DEFAULT_SEGMENT_PWM_MAX, "Segment dim exceeds maximum");
+static_assert(SEGMENT_FADE_PROFILE < FADE_PROFILE_COUNT, "Invalid segment profile");
+static_assert(AMBIENT_FADE_PROFILE < FADE_PROFILE_COUNT, "Invalid ambient profile");
+static_assert(AMBIENT_PWM_DIM <= AMBIENT_PWM_OPEN, "Dim exceeds ambient maximum");
+static_assert(AMBIENT_PWM_CLOSED <= AMBIENT_PWM_OPEN, "Closed exceeds ambient maximum");
+static_assert(SEGMENT_PWM_DIM <= SEGMENT_PWM_OPEN, "Segment dim exceeds maximum");
 static_assert(SEGMENT_BLINK_LOW_PERCENT <= 100, "Blink percentage must be 0-100");
 static_assert(SEGMENT_FLASH_MS == 0 || SEGMENT_FLASH_MS >= 2, "Blink cycle must be 0 or at least 2 ms");
 static_assert(LED_REFRESH_MS > 0 && HEARTBEAT_HALF_PERIOD_MS > 0, "Invalid update interval");
 static_assert(UNLOCK_TIMEOUT_MS > 0, "Unlock timeout must be positive");
+static_assert(SEGMENT_FADE_MS <= INT32_MAX && AMBIENT_FADE_MS <= INT32_MAX
+    && UNLOCK_TIMEOUT_MS <= INT32_MAX && CLOSE_LIGHTS_OFF_DELAY <= INT32_MAX
+    && SEGMENT_FLASH_MS <= INT32_MAX, "Runtime durations must fit the supported range");
 
 #endif
